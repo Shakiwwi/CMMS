@@ -2,9 +2,11 @@ from flask import Flask, render_template, request, jsonify, redirect, url_for, f
 from datetime import datetime, timedelta
 from cmms_database import CMmsDatabase
 import os
+from downtime import downtime_bp
 
 app = Flask(__name__)
 app.secret_key = 'cmms_secret_key_2026'
+app.register_blueprint(downtime_bp)
 
 def get_db():
     """Get database connection for the current request"""
