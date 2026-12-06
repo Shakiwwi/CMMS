@@ -73,10 +73,15 @@ def page():
     planned_dates = [next_due + timedelta(days=INTERVAL_DAYS * i) for i in range(4)]
     planned = set(planned_dates)
 
-    first = date(anchor.year, anchor.month, 1)
-    second = (first + timedelta(days=32)).replace(day=1)
-    third = (second + timedelta(days=32)).replace(day=1)
-    months = [_month_grid(m.year, m.month, done, planned, faults) for m in (first, second, third)]
+    # show every month from the first event up to the last planned inspection (max 6 months)
+    all_days = done | faults | planned
+    last_month = date(max(all_days).year, max(all_days).month, 1)
+    first = date(min(all_days).year, min(all_days).month, 1)
+    month_list = [first]
+    while month_list[-1] < last_month:
+        month_list.append((month_list[-1] + timedelta(days=32)).replace(day=1))
+    month_list = month_list[-6:]
+    months = [_month_grid(m.year, m.month, done, planned, faults) for m in month_list]
 
     return render_template(
         "downtime.html",
